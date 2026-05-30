@@ -13,6 +13,7 @@ Common Commands:
 @rates - Show your rates.
 @online - Show all online players.
 @gm- Send a message to the game masters.
+@autoloot - Set autoloot mode: off, auto, or vac.
 @reportbug - Send in a bug report.
 @points - Show point total.
 @joinevent - Join active event.

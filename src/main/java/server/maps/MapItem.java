@@ -156,6 +156,22 @@ public class MapItem extends AbstractMapObject {
         return hasExpiredOwnershipTime();
     }
 
+    public final boolean canBeAutoLootedBy(Character chr) {
+        if (character_ownerid <= 0 || isFFADrop()) {
+            return true;
+        }
+
+        if (chr.getId() == character_ownerid) {
+            return true;
+        }
+
+        if (party_ownerid == -1) {
+            return chr.isPartyMember(character_ownerid);
+        }
+
+        return chr.getPartyId() == party_ownerid;
+    }
+
     public final Client getOwnerClient() {
         return (ownerClient.isLoggedIn() && !ownerClient.getPlayer().isAwayFromWorld()) ? ownerClient : null;
     }
