@@ -21,6 +21,7 @@
  */
 package server.maps;
 
+import client.AutoLootMode;
 import client.BuffStat;
 import client.Character;
 import client.Client;
@@ -81,6 +82,7 @@ import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
@@ -4345,6 +4347,43 @@ public class MapleMap {
             for (Runnable r : toRun) {
                 r.run();
             }
+        }
+    }
+
+    public void runAutoLoot(Character chr) {
+        if (droppedItemCount.get() == 0 || chr.getMap() != this || chr.isAwayFromWorld()) {
+            return;
+        }
+
+        AutoLootMode mode = chr.getAutoLootMode();
+        if (!mode.isEnabled()) {
+            return;
+        }
+
+        double rangeSq = Double.POSITIVE_INFINITY;
+        if (mode == AutoLootMode.AUTO) {
+            int range = Math.max(0, YamlConfig.config.server.AUTOLOOT_RANGE);
+            rangeSq = (double) range * range;
+        }
+
+        Point playerPosition = chr.getPosition();
+        List<MapObject> drops = getMapObjectsInRange(playerPosition, rangeSq, Arrays.asList(MapObjectType.ITEM));
+        drops.sort(Comparator.comparingDouble(drop -> playerPosition.distanceSq(drop.getPosition())));
+
+        for (MapObject drop : drops) {
+            if (chr.getMap() != this) {
+                return;
+            }
+
+            if (!(drop instanceof MapItem mapItem)) {
+                continue;
+            }
+
+            if (mapItem.isPickedUp() || Server.getInstance().getCurrentTime() - mapItem.getDropTime() < 400 || !mapItem.canBeAutoLootedBy(chr)) {
+                continue;
+            }
+
+            chr.pickupItem(mapItem);
         }
     }
 

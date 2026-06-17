@@ -172,6 +172,7 @@ public class ServerConfig {
     public int MAP_VISITED_SIZE;
     public int MAP_DAMAGE_OVERTIME_INTERVAL;
     public int MAP_DAMAGE_OVERTIME_COUNT;
+    public int AUTOLOOT_RANGE;
 
     //Channel Mob Disease Monitor Configuration
     public int MOB_STATUS_MONITOR_PROC;
