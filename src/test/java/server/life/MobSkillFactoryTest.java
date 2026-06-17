@@ -1,6 +1,7 @@
 package server.life;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.mockito.MockitoAnnotations;
@@ -25,6 +26,11 @@ class MobSkillFactoryTest {
         MockitoAnnotations.openMocks(this);
         writeTestFileToTempDir();
         System.setProperty("wz-path", "%s/wz".formatted(wzPath.toString()));
+    }
+
+    @AfterEach
+    void clearWzPath() {
+        System.clearProperty("wz-path");
     }
 
     private void writeTestFileToTempDir() {
