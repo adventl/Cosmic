@@ -27,7 +27,7 @@ public enum WZFiles {
     }
 
     public Path getFile() {
-        return Path.of(DIRECTORY, fileName);
+        return Path.of(getWzDirectory(), fileName);
     }
 
     public String getFilePath() {
