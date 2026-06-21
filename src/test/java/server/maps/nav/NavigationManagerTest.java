@@ -48,6 +48,22 @@ class NavigationManagerTest {
     }
 
     @Test
+    void cachedLookupNeverParsesOrBuilds() {
+        AtomicInteger parseCount = new AtomicInteger();
+        AtomicInteger buildCount = new AtomicInteger();
+        NavigationManager manager = manager(parseCount, buildCount, ignored -> simpleGraph());
+
+        assertTrue(manager.getCachedGraph(MAP_ID).isEmpty());
+        assertEquals(0, parseCount.get());
+        assertEquals(0, buildCount.get());
+
+        NavGraph loaded = manager.getGraph(MAP_ID);
+        assertSame(loaded, manager.getCachedGraph(MAP_ID).orElseThrow());
+        assertEquals(1, parseCount.get());
+        assertEquals(1, buildCount.get());
+    }
+
+    @Test
     void missingNavFileBuildsGraphAndWritesCacheFile() throws Exception {
         AtomicInteger parseCount = new AtomicInteger();
         AtomicInteger buildCount = new AtomicInteger();

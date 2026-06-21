@@ -16,6 +16,7 @@ import java.util.EnumMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiFunction;
@@ -27,6 +28,10 @@ public final class NavigationManager {
     public static final int GRAPH_BUILDER_VERSION = 1;
 
     private static final Logger log = LoggerFactory.getLogger(NavigationManager.class);
+
+    private static final class RuntimeHolder {
+        private static final NavigationManager INSTANCE = new NavigationManager();
+    }
 
     private final ConcurrentHashMap<Integer, NavGraph> graphsByMapId = new ConcurrentHashMap<>();
     private final Supplier<Path> navRootResolver;
@@ -48,6 +53,10 @@ public final class NavigationManager {
                 MOVEMENT_PROFILE_VERSION,
                 GRAPH_BUILDER_VERSION,
                 true);
+    }
+
+    public static NavigationManager getInstance() {
+        return RuntimeHolder.INSTANCE;
     }
 
     NavigationManager(
@@ -86,6 +95,10 @@ public final class NavigationManager {
 
     public NavGraph getGraph(int mapId) {
         return graphsByMapId.computeIfAbsent(mapId, this::loadOrBuildUnchecked);
+    }
+
+    public Optional<NavGraph> getCachedGraph(int mapId) {
+        return Optional.ofNullable(graphsByMapId.get(mapId));
     }
 
     public void clearCache() {
