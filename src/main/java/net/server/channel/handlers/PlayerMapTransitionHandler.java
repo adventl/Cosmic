@@ -27,6 +27,7 @@ import net.AbstractPacketHandler;
 import net.packet.InPacket;
 import server.life.Monster;
 import server.maps.MapObject;
+import server.maps.nav.debug.NavGraphDebugService;
 import tools.PacketCreator;
 import tools.Pair;
 
@@ -42,6 +43,7 @@ public final class PlayerMapTransitionHandler extends AbstractPacketHandler {
     public final void handlePacket(InPacket p, Client c) {
         Character chr = c.getPlayer();
         chr.setMapTransitionComplete();
+        NavGraphDebugService.getInstance().onMapTransition(c);
 
         int beaconid = chr.getBuffSource(BuffStat.HOMING_BEACON);
         if (beaconid != -1) {

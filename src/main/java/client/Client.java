@@ -65,6 +65,7 @@ import server.life.Monster;
 import server.maps.FieldLimit;
 import server.maps.MapleMap;
 import server.maps.MiniDungeonInfo;
+import server.maps.nav.debug.NavGraphDebugState;
 import tools.BCrypt;
 import tools.DatabaseConnection;
 import tools.HexTool;
@@ -136,7 +137,7 @@ public class Client extends ChannelInboundHandlerAdapter {
     private int picattempt = 0;
     private byte csattempt = 0;
     private byte gender = -1;
-    private boolean disconnecting = false;
+    private volatile boolean disconnecting = false;
     private final Semaphore actionsSemaphore = new Semaphore(7);
     private final Lock lock = new ReentrantLock(true);
     private final Lock encoderLock = new ReentrantLock(true);
@@ -149,6 +150,7 @@ public class Client extends ChannelInboundHandlerAdapter {
     private long lastNpcClick;
     private long lastPacket = System.currentTimeMillis();
     private int lang = 0;
+    private final NavGraphDebugState navGraphDebugState = new NavGraphDebugState();
 
     public enum Type {
         LOGIN,
@@ -311,6 +313,14 @@ public class Client extends ChannelInboundHandlerAdapter {
 
     public Character getPlayer() {
         return player;
+    }
+
+    public NavGraphDebugState getNavGraphDebugState() {
+        return navGraphDebugState;
+    }
+
+    public boolean isSessionActive() {
+        return ioChannel != null && ioChannel.isActive() && !disconnecting;
     }
 
     public void setPlayer(Character player) {
